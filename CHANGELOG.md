@@ -4,6 +4,20 @@ All notable changes to Helios are documented here. Entries are in reverse chrono
 
 ---
 
+## [1.1.0] — 2026-11-30
+
+### Added
+- `SSTableTest` — 7-case test class covering reference counting (retain/release balance, over-retain throws, over-release survives), prefix scan correctness, tombstone exclusion in scans, and concurrent reader safety during active compaction
+- `AllTests` now runs 5 test classes (was 4); 5/5 pass
+- `.github/workflows/ci.yml` — GitHub Actions CI: Go build + vet + raft tests (normal + race detector) + chaos tests; Java compile + all tests
+- `POSITIONING.md` — USP analysis, differentiation from RocksDB/Redis/TiKV/etcd, patent compliance verification, CNCF/funding path, honest limitations
+- `SECURITY.md` — vulnerability reporting policy, known security limitations
+
+### Fixed
+- CI workflow uses direct `javac` compilation (no Maven Central dependency), matching the actual build environment
+
+---
+
 ## [1.0.0] — 2026-10-12
 
 Initial public release.

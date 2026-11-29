@@ -1,0 +1,59 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  go:
+    name: go — build / vet / test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+          cache: true
+
+      - name: build
+        run: go build ./...
+
+      - name: vet
+        run: go vet ./...
+
+      - name: test (raft)
+        run: go test ./raft/... -count=1 -timeout=120s
+
+      - name: test (raft, race detector)
+        run: go test ./raft/... -race -count=1 -timeout=180s
+
+      - name: test (chaos)
+        run: go test ./chaos/... -count=1 -timeout=120s
+
+  java:
+    name: java — compile / test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: compile (main sources)
+        working-directory: helios-kv
+        run: |
+          mkdir -p out/main out/test
+          find src/main/java -name "*.java" | xargs javac --release 21 -d out/main
+
+      - name: compile (test sources)
+        working-directory: helios-kv
+        run: |
+          find src/test/java -name "*.java" | xargs javac --release 21 -cp out/main -d out/test
+
+      - name: run all tests
+        working-directory: helios-kv
+        run: java -cp "out/main:out/test" dev.helios.AllTests

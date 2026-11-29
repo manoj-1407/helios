@@ -4,6 +4,7 @@ import dev.helios.compaction.CompactionTest;
 import dev.helios.core.HeliosDBTest;
 import dev.helios.core.MemTableTest;
 import dev.helios.core.WALTest;
+import dev.helios.sstable.SSTableTest;
 
 /**
  * Runs every test class's main() in sequence and reports a summary.
@@ -26,6 +27,7 @@ public final class AllTests {
                 new TestClass("WALTest", () -> WALTest.main(new String[0])),
                 new TestClass("HeliosDBTest", () -> HeliosDBTest.main(new String[0])),
                 new TestClass("CompactionTest", () -> CompactionTest.main(new String[0])),
+                new TestClass("SSTableTest", () -> SSTableTest.main(new String[0])),
         };
 
         int passed = 0, failed = 0;
