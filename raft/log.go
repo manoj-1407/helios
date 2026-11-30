@@ -271,12 +271,29 @@ func (l *RaftLog) CompactTo(upTo uint64) error {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 
-	if upTo == 0 || upTo >= uint64(len(l.entries)) {
-		return nil // nothing to compact or already past the end
+	if upTo == 0 {
+		return nil // nothing to compact
+	}
+
+	lastIdx := uint64(len(l.entries) - 1)
+	if upTo > lastIdx {
+		upTo = lastIdx // clamp; can't compact past what we have
 	}
 
 	// The file offset where the first kept entry starts.
-	keepFrom := int64(l.offsets[upTo+1]) // offsets has len(entries) elements
+	// When compacting the entire log (upTo == lastIdx), there are no kept
+	// entries — keepFrom is the end of file (tail length == 0 to copy).
+	var keepFrom int64
+	if upTo < lastIdx {
+		keepFrom = l.offsets[upTo+1]
+	} else {
+		// full compaction: compact every real entry, keep only the new sentinel
+		var err error
+		keepFrom, err = l.file.Seek(0, 2) // end of file
+		if err != nil {
+			return fmt.Errorf("log compact: seek for full compaction: %w", err)
+		}
+	}
 
 	// Compact in memory: replace entries[0..upTo] with a single sentinel
 	// at upTo carrying the right term/index so log lookups still work.
